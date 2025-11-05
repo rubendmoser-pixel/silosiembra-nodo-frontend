@@ -1,0 +1,329 @@
+/* ==== Design tokens ================================================== */
+:root {
+  /* Mapeo a tema.css con fallbacks a los valores actuales */
+  --bg-root: var(--color-fondo, #0b1220);
+  --bg-sidebar: var(--color-panel-fuerte, rgba(8, 12, 22, 0.95)); /* +opaco */
+  --bg-topbar: color-mix(
+    in oklab,
+    var(--color-panel-fuerte, rgba(15, 23, 42, 0.85)) 88%,
+    transparent
+  ); /* +opaco */
+  --bg-card: var(--color-panel, rgba(19, 28, 45, 0.86)); /* +opaco */
+  --bg-elev: var(--color-panel, rgba(16, 24, 39, 0.9));  /* +opaco */
+
+  --border-soft: color-mix(in oklab, var(--color-borde, rgba(148, 163, 184, 0.28)) 60%, transparent);
+  --border-subtle: var(--color-borde, rgba(148, 163, 184, 0.26));
+
+  --text-1: var(--color-texto, #f8fafc);
+  --text-2: var(--color-texto, rgba(248, 250, 252, 0.96));
+  --text-3: var(--color-texto-suave, rgba(226, 232, 240, 0.78));
+
+  --brand-1: var(--color-primario, #22c55e); /* verde para matchear logo */
+  --brand-2: var(--color-primario, #06b6d4);
+
+  --radius-lg: 16px;
+
+  --sidebar-w: 264px;
+  --sidebar-w-collapsed: 84px;
+
+  --shadow-1: 0 8px 28px rgba(2, 6, 23, 0.55);
+}
+
+/* Fondo con acentos suaves */
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  background:
+    radial-gradient(
+      1200px 900px at 12% -10%,
+      color-mix(in oklab, var(--brand-1) 36%, transparent) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      1100px 800px at 120% 0%,
+      color-mix(in oklab, var(--brand-2) 22%, transparent) 0%,
+      transparent 55%
+    ),
+    var(--bg-root);
+  color: var(--text-2);
+  min-height: 100vh;
+  font-size: 18px;
+}
+
+/* Root app layout (grid sidebar/topbar/content) */
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  grid-template-rows: 56px 1fr;
+  grid-template-areas:
+    "sidebar topbar"
+    "sidebar content";
+  transition: grid-template-columns 0.18s ease;
+}
+.app.collapsed {
+  grid-template-columns: var(--sidebar-w-collapsed) 1fr;
+}
+
+/* Topbar */
+.topbar {
+  grid-area: topbar;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem;
+  background: linear-gradient(180deg, var(--bg-topbar), rgba(15, 23, 42, 0.22));
+  border-bottom: 1px solid var(--border-soft);
+  backdrop-filter: blur(8px);
+}
+.topbar .title {
+  font-size: 0.95rem;
+  color: var(--text-1);
+  font-weight: 700;
+}
+.topbar .spacer { flex: 1; }
+
+/* botón peligro para acciones destructivas */
+.btn-danger {
+  background: color-mix(in oklab, #ef4444 85%, #ffffff 15%);
+  border: 1px solid rgba(239, 68, 68, 0.65);
+  color: #fff;
+}
+.btn-danger:hover { filter: brightness(1.03); }
+
+/* opcional: botón ghost con borde rojo sutil */
+.btn-ghost-danger {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #fff;
+}
+.btn-ghost-danger:hover { background: rgba(239, 68, 68, 0.16); }
+
+/* contenedor confirmación */
+.confirm-box {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  border-radius: 12px;
+}
+
+/* Sidebar */
+.sidebar {
+  grid-area: sidebar;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-soft);
+  backdrop-filter: blur(6px);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+.sidebar-inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Brand con logo */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: .7rem 1rem;
+  color: var(--text-1);
+  font-weight: 800;
+  letter-spacing: .3px;
+
+  background: color-mix(in oklab, var(--bg-elev) 92%, transparent);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  margin: .6rem .8rem .2rem;
+  box-shadow: 0 10px 24px rgba(0,0,0,.22);
+}
+.brand .logo { /* fallback si no hay <img> */
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+}
+.brand-logo {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 0 6px rgba(34,197,94,0.28))
+    drop-shadow(0 6px 16px rgba(0,0,0,0.45));
+}
+.app.collapsed .brand { justify-content: center; }
+.app.collapsed .brand span { display: none; }
+
+/* Botón y texto para colapsar */
+.sidebar .collapse {
+  margin: 0.4rem 1rem 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-3);
+  font-size: 0.72rem;
+}
+.collapse button {
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in oklab, var(--bg-root) 45%, transparent);
+  color: var(--text-2);
+  border-radius: 10px;
+  padding: 0.35rem 0.55rem;
+  cursor: pointer;
+}
+
+/* Navegación */
+.nav { padding: 0.4rem 0.4rem 1rem; overflow: auto; }
+.nav-group { margin-top: 0.35rem; }
+.nav-group-header {
+  display: flex; align-items: center; justify-content: space-between;
+  color: var(--text-3);
+  font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.6px;
+  padding: 0.45rem 0.75rem 0.25rem; cursor: pointer;
+}
+.nav-items { padding: 0.2rem 0.4rem; }
+.nav-btn {
+  width: 100%; text-align: left; border: 0; cursor: pointer;
+  color: var(--text-2); background: transparent;
+  padding: 0.44rem 0.55rem; font-size: 0.86rem; border-radius: 10px;
+
+  display: flex; align-items: center; gap: 0.6rem;
+}
+.nav-btn .nav-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 6px;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+.app.collapsed .nav-btn { justify-content: center; }
+.app.collapsed .nav-btn .nav-label { display: none; }
+
+.nav-btn.active {
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--brand-1) 48%, transparent),
+      color-mix(in oklab, var(--brand-2) 28%, transparent)
+    );
+  border-left: 3px solid var(--brand-1);
+  padding-left: calc(0.55rem - 3px);
+}
+.nav-btn:hover {
+  background: color-mix(in oklab, var(--brand-1) 22%, transparent);
+}
+
+/* Content */
+.content {
+  grid-area: content;
+  padding: 1rem 1.25rem 1.6rem;
+}
+
+/* Primitives */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+/* Botón principal y variantes */
+.btn {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.92rem;
+  color: white;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    opacity 0.12s ease;
+}
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px color-mix(in oklab, var(--brand-2) 28%, transparent);
+}
+.btn:active { transform: translateY(0); opacity: 0.92; }
+
+.btn-ghost {
+  background: color-mix(in oklab, var(--bg-root) 38%, transparent); /* +relleno, mejor lectura */
+  border: 1px solid var(--border-subtle);
+  color: var(--text-2);
+}
+
+/* Inputs */
+.input,
+.select,
+.search {
+  background: color-mix(in oklab, var(--bg-root) 45%, transparent);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.42rem 0.6rem;
+  color: var(--text-2);
+  font-size: 0.9rem;
+  outline: none;
+}
+.input:focus,
+.select:focus,
+.search:focus {
+  border-color: color-mix(in oklab, var(--brand-1) 58%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-1) 20%, transparent);
+}
+
+/* Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+thead th {
+  text-align: left;
+  font-size: 0.92rem;
+  color: var(--text-1);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--bg-topbar) 100%, transparent),
+    rgba(15, 23, 42, 0.45)
+  );
+  padding: 0.55rem 0.65rem;
+}
+tbody td {
+  font-size: 0.9rem;
+  color: var(--text-2);
+  padding: 0.55rem 0.65rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.08);
+}
+tbody tr:hover { background: color-mix(in oklab, var(--brand-1) 14%, transparent); }
+
+/* Chips */
+.chip {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.1rem 0.55rem; border-radius: 999px;
+  font-size: 0.78rem;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(148, 163, 184, 0.12);
+}
+.chip.ok   { border-color: rgba(34, 197, 94, 0.55);  background: rgba(34, 197, 94, 0.18); }
+.chip.warn { border-color: rgba(245,158, 11, 0.55);  background: rgba(245,158, 11, 0.18); }
+.chip.err  { border-color: rgba(239, 68, 68, 0.55);  background: rgba(239, 68, 68, 0.18); }
+
+/* Helpers */
+.row { display: flex; gap: 1rem; }
+.col { display: flex; flex-direction: column; gap: 0.55rem; }
+
+@media (max-width: 1100px) {
+  .row { flex-direction: column; }
+}
+
